@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo API REST - WorkoutMetrics</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #2563eb;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0 15px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .error {
+            background: #fee;
+            color: #dc2626;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .hidden {
+            display: none;
+        }
+        .item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #2563eb;
+            border-radius: 4px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2563eb;
+        }
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏋️ WorkoutMetrics - Demo API REST</h1>
+    <p>Demostración del consumo de la API REST con JavaScript Vanilla</p>
+
+    <!-- Sección de Login -->
+    <div id="login-section" class="container">
+        <h2>1. Autenticación (Login)</h2>
+        <div>
+            <label>Usuario:</label>
+            <input type="text" id="username" value="admin" placeholder="Usuario">
+            
+            <label>Contraseña:</label>
+            <input type="password" id="password" value="admin123" placeholder="Contraseña">
+            
+            <button onclick="login()">Iniciar Sesión</button>
+            <button onclick="logout()">Cerrar Sesión</button>
+        </div>
+        <div id="auth-message"></div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard-section" class="container hidden">
+        <h2>2. Dashboard (GET /api/dashboard/)</h2>
+        <button onclick="loadDashboard()">Cargar Dashboard</button>
+        <div id="dashboard-stats" class="stats"></div>
+        <div id="dashboard-data"></div>
+    </div>
+
+    <!-- Ejercicios -->
+    <div id="exercises-section" class="container hidden">
+        <h2>3. Ejercicios (GET /api/exercises/)</h2>
+        <button onclick="loadExercises()">Cargar Ejercicios</button>
+        <button onclick="showCreateExercise()">Crear Nuevo Ejercicio</button>
+        
+        <!-- Formulario crear ejercicio -->
+        <div id="create-exercise-form" class="hidden" style="margin-top: 20px; background: #f0f9ff; padding: 15px; border-radius: 8px;">
+            <h3>Crear Ejercicio Personalizado (POST)</h3>
+            <label>Nombre:</label>
+            <input type="text" id="exercise-name" placeholder="Nombre del ejercicio">
+            
+            <label>Descripción:</label>
+            <textarea id="exercise-description" rows="3" placeholder="Descripción"></textarea>
+            
+            <label>Categoría ID:</label>
+            <input type="number" id="exercise-category" placeholder="1, 2, 3...">
+            <small>1=Fuerza, 2=Cardio, 3=Calistenia, 4=Flexibilidad, 5=Funcional</small>
+            
+            <label>Grupos Musculares (IDs separados por coma):</label>
+            <input type="text" id="exercise-muscles" placeholder="1,2,3">
+            <small>1=Pecho, 2=Espalda, 3=Piernas, 4=Hombros, 5=Brazos, 6=Core, 7=Pantorrillas</small>
+            
+            <button onclick="createExercise()">Guardar Ejercicio</button>
+            <button onclick="hideCreateExercise()">Cancelar</button>
+        </div>
+        
+        <div id="exercises-list"></div>
+    </div>
+
+    <!-- Entrenamientos -->
+    <div id="workouts-section" class="container hidden">
+        <h2>4. Entrenamientos (GET /api/workouts/)</h2>
+        <button onclick="loadWorkouts()">Cargar Entrenamientos</button>
+        <button onclick="showCreateWorkout()">Crear Nuevo Entrenamiento</button>
+        
+        <!-- Formulario crear entrenamiento -->
+        <div id="create-workout-form" class="hidden" style="margin-top: 20px; background: #f0f9ff; padding: 15px; border-radius: 8px;">
+            <h3>Crear Entrenamiento (POST)</h3>
+            <label>Título:</label>
+            <input type="text" id="workout-title" placeholder="Ej: Día de Pecho">
+            
+            <label>Fecha:</label>
+            <input type="date" id="workout-date">
+            
+            <label>Duración (minutos):</label>
+            <input type="number" id="workout-duration" placeholder="60">
+            
+            <label>Notas:</label>
+            <textarea id="workout-notes" rows="2" placeholder="Notas opcionales"></textarea>
+            
+            <h4>Ejercicio 1:</h4>
+            <label>ID del Ejercicio:</label>
+            <input type="number" id="workout-exercise1" placeholder="1">
+            
+            <label>Series (formato: reps,peso; reps,peso):</label>
+            <input type="text" id="workout-sets1" placeholder="10,100; 8,110; 6,120">
+            <small>Ejemplo: 10,100; 8,110 = 10 reps con 100kg, luego 8 reps con 110kg</small>
+            
+            <button onclick="createWorkout()">Guardar Entrenamiento</button>
+            <button onclick="hideCreateWorkout()">Cancelar</button>
+        </div>
+        
+        <div id="workouts-list"></div>
+    </div>
+
+    <!-- Récords -->
+    <div id="records-section" class="container hidden">
+        <h2>5. Récords Personales (GET /api/records/)</h2>
+        <button onclick="loadRecords()">Cargar Récords</button>
+        <div id="records-list"></div>
+    </div>
+
+    <!-- Response JSON -->
+    <div id="response-section" class="container hidden">
+        <h2>📋 Última Respuesta de la API (JSON)</h2>
+        <pre id="json-response"></pre>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:8000/api';
+        let accessToken = null;
+
+        // Función para hacer peticiones a la API
+        async function apiRequest(endpoint, method = 'GET', body = null, showResponse = true) {
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+
+            if (accessToken) {
+                headers['Authorization'] = `Bearer ${accessToken}`;
+            }
+
+            const config = {
+                method,
+                headers
+            };
+
+            if (body) {
+                config.body = JSON.stringify(body);
+            }
+
+            try {
+                const response = await fetch(`${API_URL}${endpoint}`, config);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw data;
+                }
+
+                if (showResponse) {
+                    showJsonResponse(data);
+                }
+
+                return data;
+            } catch (error) {
+                console.error('Error:', error);
+                showError(JSON.stringify(error, null, 2));
+                throw error;
+            }
+        }
+
+        // Login
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const data = await apiRequest('/auth/login/', 'POST', { username, password });
+                accessToken = data.access;
+                localStorage.setItem('access_token', data.access);
+
+                showMessage('auth-message', '✅ Login exitoso! Token guardado.', 'success');
+                
+                // Mostrar secciones
+                document.getElementById('dashboard-section').classList.remove('hidden');
+                document.getElementById('exercises-section').classList.remove('hidden');
+                document.getElementById('workouts-section').classList.remove('hidden');
+                document.getElementById('records-section').classList.remove('hidden');
+                document.getElementById('response-section').classList.remove('hidden');
+
+                // Cargar datos iniciales
+                loadDashboard();
+            } catch (error) {
+                showMessage('auth-message', '❌ Error en login: ' + JSON.stringify(error), 'error');
+            }
+        }
+
+        // Logout
+        function logout() {
+            accessToken = null;
+            localStorage.removeItem('access_token');
+            showMessage('auth-message', '👋 Sesión cerrada', 'success');
+            
+            // Ocultar secciones
+            document.getElementById('dashboard-section').classList.add('hidden');
+            document.getElementById('exercises-section').classList.add('hidden');
+            document.getElementById('workouts-section').classList.add('hidden');
+            document.getElementById('records-section').classList.add('hidden');
+            document.getElementById('response-section').classList.add('hidden');
+        }
+
+        // Dashboard
+        async function loadDashboard() {
+            try {
+                const data = await apiRequest('/dashboard/?days=90');
+                
+                const statsHTML = `
+                    <div class="stat-card">
+                        <div class="stat-value">${data.total_workouts || 0}</div>
+                        <div>Entrenamientos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${data.total_exercise_logs || 0}</div>
+                        <div>Ejercicios</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${Math.round(data.total_volume || 0)}</div>
+                        <div>Volumen (kg)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${data.personal_records || 0}</div>
+                        <div>Récords</div>
+                    </div>
+                `;
+                
+                document.getElementById('dashboard-stats').innerHTML = statsHTML;
+            } catch (error) {
+                console.error('Error cargando dashboard:', error);
+            }
+        }
+
+        // Ejercicios
+        async function loadExercises() {
+            try {
+                const data = await apiRequest('/exercises/');
+                const exercises = data.results || data;
+                
+                let html = '<h3>📋 Lista de Ejercicios:</h3>';
+                exercises.forEach(ex => {
+                    html += `
+                        <div class="item">
+                            <strong>${ex.name}</strong> 
+                            ${ex.is_global ? '<span style="background: #dbeafe; padding: 2px 8px; border-radius: 12px; font-size: 0.85em;">Global</span>' : '<span style="background: #dcfce7; padding: 2px 8px; border-radius: 12px; font-size: 0.85em;">Personal</span>'}
+                            <br><small>${ex.description || 'Sin descripción'}</small>
+                            <br><small>Categoría: ${ex.category_name || 'N/A'}</small>
+                            ${!ex.is_global ? `<button onclick="deleteExercise(${ex.id})" style="background: #dc2626; margin-top: 5px;">Eliminar</button>` : ''}
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('exercises-list').innerHTML = html;
+            } catch (error) {
+                console.error('Error cargando ejercicios:', error);
+            }
+        }
+
+        function showCreateExercise() {
+            document.getElementById('create-exercise-form').classList.remove('hidden');
+        }
+
+        function hideCreateExercise() {
+            document.getElementById('create-exercise-form').classList.add('hidden');
+        }
+
+        async function createExercise() {
+            const name = document.getElementById('exercise-name').value;
+            const description = document.getElementById('exercise-description').value;
+            const category = parseInt(document.getElementById('exercise-category').value);
+            const musclesStr = document.getElementById('exercise-muscles').value;
+            const muscle_groups = musclesStr.split(',').map(m => parseInt(m.trim())).filter(m => !isNaN(m));
+
+            try {
+                await apiRequest('/exercises/', 'POST', {
+                    name,
+                    description,
+                    category,
+                    muscle_groups
+                });
+
+                alert('✅ Ejercicio creado exitosamente!');
+                hideCreateExercise();
+                loadExercises();
+            } catch (error) {
+                alert('❌ Error al crear ejercicio');
+            }
+        }
+
+        async function deleteExercise(id) {
+            if (confirm('¿Eliminar este ejercicio?')) {
+                try {
+                    await fetch(`${API_URL}/exercises/${id}/`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${accessToken}`
+                        }
+                    });
+                    alert('✅ Ejercicio eliminado');
+                    loadExercises();
+                } catch (error) {
+                    alert('❌ Error al eliminar');
+                }
+            }
+        }
+
+        // Entrenamientos
+        async function loadWorkouts() {
+            try {
+                const data = await apiRequest('/workouts/');
+                const workouts = data.results || data;
+                
+                let html = '<h3>📋 Lista de Entrenamientos:</h3>';
+                workouts.forEach(w => {
+                    html += `
+                        <div class="item">
+                            <strong>${w.title}</strong> - ${w.date}
+                            <br><small>⏱️ ${w.duration_minutes} min | 💪 ${w.total_exercises} ejercicios | 🏋️ ${Math.round(w.total_volume)} kg</small>
+                            ${w.notes ? `<br><small><em>${w.notes}</em></small>` : ''}
+                            <br><button onclick="deleteWorkout(${w.id})" style="background: #dc2626; margin-top: 5px;">Eliminar</button>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('workouts-list').innerHTML = html;
+            } catch (error) {
+                console.error('Error cargando entrenamientos:', error);
+            }
+        }
+
+        function showCreateWorkout() {
+            document.getElementById('workout-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('create-workout-form').classList.remove('hidden');
+        }
+
+        function hideCreateWorkout() {
+            document.getElementById('create-workout-form').classList.add('hidden');
+        }
+
+        async function createWorkout() {
+            const title = document.getElementById('workout-title').value;
+            const date = document.getElementById('workout-date').value;
+            const duration_minutes = parseInt(document.getElementById('workout-duration').value);
+            const notes = document.getElementById('workout-notes').value;
+            const exerciseId = parseInt(document.getElementById('workout-exercise1').value);
+            const setsStr = document.getElementById('workout-sets1').value;
+
+            // Parsear series: "10,100; 8,110" -> [{reps: 10, weight: 100}, {reps: 8, weight: 110}]
+            const sets = setsStr.split(';').map((set, index) => {
+                const [reps, weight] = set.trim().split(',').map(v => parseFloat(v.trim()));
+                return { set_number: index + 1, reps, weight };
+            });
+
+            const workout = {
+                title,
+                date,
+                duration_minutes,
+                notes,
+                exercise_logs: [
+                    {
+                        exercise: exerciseId,
+                        order: 1,
+                        notes: "",
+                        sets: sets
+                    }
+                ]
+            };
+
+            try {
+                await apiRequest('/workouts/', 'POST', workout);
+                alert('✅ Entrenamiento creado exitosamente!');
+                hideCreateWorkout();
+                loadWorkouts();
+                loadDashboard(); // Actualizar stats
+            } catch (error) {
+                alert('❌ Error al crear entrenamiento');
+            }
+        }
+
+        async function deleteWorkout(id) {
+            if (confirm('¿Eliminar este entrenamiento?')) {
+                try {
+                    await fetch(`${API_URL}/workouts/${id}/`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${accessToken}`
+                        }
+                    });
+                    alert('✅ Entrenamiento eliminado');
+                    loadWorkouts();
+                    loadDashboard();
+                } catch (error) {
+                    alert('❌ Error al eliminar');
+                }
+            }
+        }
+
+        // Récords
+        async function loadRecords() {
+            try {
+                const data = await apiRequest('/records/');
+                const records = data.results || data;
+                
+                let html = '<h3>🏆 Récords Personales:</h3>';
+                records.forEach(r => {
+                    html += `
+                        <div class="item">
+                            <strong>${r.exercise_name}</strong>
+                            <br>Valor: <span style="color: #2563eb; font-weight: bold;">${r.value}</span> (${r.record_type})
+                            <br><small>Fecha: ${r.date_achieved}</small>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('records-list').innerHTML = html;
+            } catch (error) {
+                console.error('Error cargando récords:', error);
+            }
+        }
+
+        // Utilidades
+        function showJsonResponse(data) {
+            document.getElementById('json-response').textContent = JSON.stringify(data, null, 2);
+        }
+
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="${type}">${message}</div>`;
+        }
+
+        function showError(message) {
+            console.error(message);
+        }
+
+        // Verificar si ya hay token guardado
+        window.onload = function() {
+            const savedToken = localStorage.getItem('access_token');
+            if (savedToken) {
+                accessToken = savedToken;
+                document.getElementById('dashboard-section').classList.remove('hidden');
+                document.getElementById('exercises-section').classList.remove('hidden');
+                document.getElementById('workouts-section').classList.remove('hidden');
+                document.getElementById('records-section').classList.remove('hidden');
+                document.getElementById('response-section').classList.remove('hidden');
+                showMessage('auth-message', '✅ Sesión activa (token guardado)', 'success');
+                loadDashboard();
+            }
+        };
+    </script>
+</body>
+</html>
+

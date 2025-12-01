@@ -1,0 +1,156 @@
+{
+  "API_ENDPOINTS": {
+    "base_url": "http://localhost:8000/api",
+    "authentication": {
+      "register": "/auth/register/",
+      "login": "/auth/login/",
+      "refresh": "/auth/refresh/"
+    },
+    "user": {
+      "profile": "/profile/"
+    },
+    "exercises": {
+      "list_create": "/exercises/",
+      "detail": "/exercises/{id}/",
+      "global": "/exercises/global_exercises/",
+      "my_exercises": "/exercises/my_exercises/",
+      "stats": "/exercises/{id}/stats/"
+    },
+    "workouts": {
+      "list_create": "/workouts/",
+      "detail": "/workouts/{id}/",
+      "recent": "/workouts/recent/",
+      "recalculate": "/workouts/{id}/recalculate_volume/"
+    },
+    "records": {
+      "list": "/records/",
+      "detail": "/records/{id}/",
+      "by_exercise": "/records/by_exercise/?exercise_id={id}"
+    },
+    "analytics": {
+      "dashboard": "/dashboard/?days={days}",
+      "progress": "/progress/{exercise_id}/?days={days}"
+    },
+    "catalogs": {
+      "categories": "/categories/",
+      "muscle_groups": "/muscle-groups/"
+    }
+  },
+  "EXAMPLE_REQUESTS": {
+    "register": {
+      "method": "POST",
+      "url": "/auth/register/",
+      "body": {
+        "username": "atleta1",
+        "email": "atleta1@example.com",
+        "password": "Password123!",
+        "password2": "Password123!",
+        "first_name": "Juan",
+        "last_name": "Pérez",
+        "preferred_unit": "kg"
+      }
+    },
+    "login": {
+      "method": "POST",
+      "url": "/auth/login/",
+      "body": {
+        "username": "atleta1",
+        "password": "Password123!"
+      }
+    },
+    "create_workout": {
+      "method": "POST",
+      "url": "/workouts/",
+      "headers": {
+        "Authorization": "Bearer {access_token}"
+      },
+      "body": {
+        "date": "2024-01-15",
+        "title": "Día de Pecho",
+        "duration_minutes": 60,
+        "notes": "Excelente sesión",
+        "exercise_logs": [
+          {
+            "exercise": 1,
+            "order": 1,
+            "notes": "Buen peso",
+            "sets": [
+              {
+                "set_number": 1,
+                "reps": 10,
+                "weight": 100
+              },
+              {
+                "set_number": 2,
+                "reps": 8,
+                "weight": 110
+              },
+              {
+                "set_number": 3,
+                "reps": 6,
+                "weight": 120
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "create_custom_exercise": {
+      "method": "POST",
+      "url": "/exercises/",
+      "headers": {
+        "Authorization": "Bearer {access_token}"
+      },
+      "body": {
+        "name": "Press Inclinado con Mancuernas",
+        "description": "Press de banca inclinado",
+        "category": 1,
+        "muscle_group_ids": [1, 4]
+      }
+    },
+    "get_dashboard": {
+      "method": "GET",
+      "url": "/dashboard/?days=90",
+      "headers": {
+        "Authorization": "Bearer {access_token}"
+      }
+    },
+    "get_exercise_progress": {
+      "method": "GET",
+      "url": "/progress/1/?days=180",
+      "headers": {
+        "Authorization": "Bearer {access_token}"
+      }
+    }
+  },
+  "RESPONSE_EXAMPLES": {
+    "login_success": {
+      "access": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...",
+      "refresh": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+    },
+    "dashboard": {
+      "total_sessions": 25,
+      "total_volume": 125000.00,
+      "total_exercises": 75,
+      "total_sets": 300,
+      "average_volume_per_session": 5000.00,
+      "most_trained_exercise": "Press de Banca",
+      "personal_records_count": 12
+    },
+    "exercise_progress": {
+      "exercise_name": "Press de Banca",
+      "exercise_id": 1,
+      "progress": [
+        {
+          "date": "2024-01-01",
+          "max_weight": 100.00,
+          "total_volume": 3000.00,
+          "total_sets": 3,
+          "total_reps": 24,
+          "estimated_1rm": 110.50
+        }
+      ]
+    }
+  }
+}
+

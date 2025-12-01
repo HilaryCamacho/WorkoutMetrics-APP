@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Animación CSS</title>
+    <style>
+        /* Copiando la animación del archivo Animation_example.css */
+        @keyframes fadeIn {
+            from {
+              opacity: 0;
+              transform: translateY(20px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+        }
+        
+        /* Apply animation to the element */
+        .fade-in-text {
+            animation-name: fadeIn;
+            animation-duration: 2s;
+            animation-timing-function: ease-in-out;
+        }
+
+        /* Estilos adicionales para mejor visualización */
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .fade-in-text {
+            font-size: 3em;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        /* Clase para reiniciar la animación */
+        .restart {
+            animation: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="fade-in-text" id="animatedText">
+            ¡Animación FadeIn! 🎨
+        </h1>
+        <p class="fade-in-text" style="animation-delay: 0.5s;">
+            Este texto aparece con un efecto de desvanecimiento
+        </p>
+        <button onclick="restartAnimation()" class="fade-in-text" style="animation-delay: 1s;">
+            🔄 Reiniciar Animación
+        </button>
+    </div>
+
+    <script>
+        function restartAnimation() {
+            const elements = document.querySelectorAll('.fade-in-text');
+            
+            elements.forEach(el => {
+                // Remover la animación
+                el.classList.add('restart');
+                
+                // Forzar reflow
+                void el.offsetWidth;
+                
+                // Restaurar la animación
+                el.classList.remove('restart');
+            });
+        }
+    </script>
+</body>
+</html>
+

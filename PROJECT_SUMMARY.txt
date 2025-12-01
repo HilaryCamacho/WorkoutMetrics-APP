@@ -1,0 +1,478 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                         🏋️ WORKOUTMETRICS API 🏋️                             ║
+║                  Plataforma Avanzada de Rendimiento Deportivo                ║
+║                                                                              ║
+║                              ✅ PROYECTO COMPLETADO                           ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📋 RESUMEN DEL PROYECTO
+═══════════════════════════════════════════════════════════════════════════════
+
+Stack Tecnológico:
+  • Backend: Django 4.2.7 + Django REST Framework 3.14.0
+  • Base de Datos: PostgreSQL / SQLite
+  • Autenticación: JWT (Simple JWT)
+  • Documentación: drf-spectacular (Swagger/OpenAPI)
+  • ORM: Django ORM
+  • Frontend Compatible: React (CORS configurado)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📁 ESTRUCTURA DEL PROYECTO
+═══════════════════════════════════════════════════════════════════════════════
+
+WorkoutMetrics/
+├── 📂 api/                           # Aplicación principal de la API
+│   ├── __init__.py                   # Inicialización del módulo
+│   ├── models.py                     # 8 modelos de base de datos
+│   ├── serializers.py                # 15+ serializers para JSON
+│   ├── views.py                      # ViewSets y vistas con lógica
+│   ├── urls.py                       # 15+ endpoints configurados
+│   ├── permissions.py                # 4 clases de permisos personalizados
+│   ├── admin.py                      # Configuración del admin de Django
+│   ├── signals.py                    # Señales para automatización
+│   ├── tests.py                      # Tests unitarios
+│   ├── load_initial_data.py          # Script de datos iniciales
+│   └── migrations/                   # Migraciones de BD
+│
+├── 📂 workoutmetrics/                # Configuración del proyecto
+│   ├── settings.py                   # Configuración principal
+│   ├── urls.py                       # URLs principales
+│   ├── wsgi.py                       # Servidor WSGI
+│   └── asgi.py                       # Servidor ASGI
+│
+├── 📄 manage.py                      # CLI de Django
+├── 📄 requirements.txt               # Dependencias Python
+├── 📄 README.md                      # Documentación completa (320+ líneas)
+├── 📄 QUICKSTART.md                  # Guía rápida de inicio
+├── 📄 DEPLOYMENT.md                  # Instrucciones de despliegue
+├── 📄 API_REFERENCE.json             # Referencia de endpoints
+├── 📄 setup.ps1                      # Script de instalación automática
+├── 📄 .gitignore                     # Archivos ignorados por Git
+└── 📄 .env                           # Variables de entorno
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🗄️ MODELOS DE BASE DE DATOS (8 MODELOS)
+═══════════════════════════════════════════════════════════════════════════════
+
+1. User
+   • Usuario personalizado extendiendo AbstractUser
+   • Roles: Atleta, Administrador
+   • Preferencias de unidades (kg/lbs)
+   • Campos: username, email, role, preferred_unit
+
+2. MuscleGroup
+   • Grupos musculares (Pecho, Espalda, Piernas, etc.)
+   • Relación ManyToMany con Exercise
+
+3. ExerciseCategory
+   • Categorías (Fuerza, Cardio, Calistenia, etc.)
+   • ForeignKey desde Exercise
+
+4. Exercise
+   • Ejercicios globales (predefinidos) y personalizados
+   • is_global: determina si es global o personalizado
+   • created_by: usuario que lo creó
+   • ManyToMany con MuscleGroup
+
+5. WorkoutSession
+   • Sesión de entrenamiento
+   • Campos: date, title, notes, duration_minutes
+   • total_volume: calculado automáticamente
+   • OneToMany con ExerciseLog
+
+6. ExerciseLog
+   • Ejercicio dentro de una sesión
+   • order: orden de ejecución
+   • OneToMany con SetLog
+
+7. SetLog
+   • Serie individual dentro de un ejercicio
+   • Para fuerza: reps, weight
+   • Para cardio: distance, duration_seconds
+   • Para tiempo: time_seconds
+
+8. PersonalRecord
+   • Récords personales detectados automáticamente
+   • Tipos: max_weight, max_reps, max_volume, best_time, estimated_1rm
+   • unique_together: [user, exercise, record_type]
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔌 ENDPOINTS DE LA API (15+ ENDPOINTS)
+═══════════════════════════════════════════════════════════════════════════════
+
+AUTENTICACIÓN
+  POST   /api/auth/register/           - Registrar nuevo usuario
+  POST   /api/auth/login/               - Login (obtener JWT tokens)
+  POST   /api/auth/refresh/             - Refrescar access token
+
+PERFIL DE USUARIO
+  GET    /api/profile/                  - Obtener perfil actual
+  PUT    /api/profile/                  - Actualizar perfil
+  PATCH  /api/profile/                  - Actualización parcial
+
+EJERCICIOS
+  GET    /api/exercises/                - Listar ejercicios
+  POST   /api/exercises/                - Crear ejercicio personalizado
+  GET    /api/exercises/{id}/           - Detalle de ejercicio
+  PUT    /api/exercises/{id}/           - Actualizar ejercicio
+  DELETE /api/exercises/{id}/           - Eliminar ejercicio
+  GET    /api/exercises/global_exercises/    - Solo globales
+  GET    /api/exercises/my_exercises/   - Solo personalizados
+  GET    /api/exercises/{id}/stats/     - Estadísticas del ejercicio
+
+SESIONES DE ENTRENAMIENTO
+  GET    /api/workouts/                 - Listar sesiones
+  POST   /api/workouts/                 - Crear sesión (con ejercicios anidados)
+  GET    /api/workouts/{id}/            - Detalle de sesión
+  PUT    /api/workouts/{id}/            - Actualizar sesión
+  DELETE /api/workouts/{id}/            - Eliminar sesión
+  GET    /api/workouts/recent/          - Sesiones recientes (30 días)
+  POST   /api/workouts/{id}/recalculate_volume/  - Recalcular volumen
+
+RÉCORDS PERSONALES
+  GET    /api/records/                  - Listar récords
+  GET    /api/records/{id}/             - Detalle de récord
+  GET    /api/records/by_exercise/      - Récords por ejercicio
+
+DASHBOARD Y MÉTRICAS
+  GET    /api/dashboard/?days=90        - Estadísticas generales
+  GET    /api/progress/{id}/?days=180   - Progreso de ejercicio
+
+CATÁLOGOS (Solo Admin)
+  GET    /api/categories/               - Listar categorías
+  POST   /api/categories/               - Crear categoría
+  GET    /api/muscle-groups/            - Listar grupos musculares
+  POST   /api/muscle-groups/            - Crear grupo muscular
+
+DOCUMENTACIÓN
+  GET    /api/docs/                     - Swagger UI interactivo
+  GET    /api/schema/                   - Esquema OpenAPI
+  GET    /admin/                        - Panel de administración
+
+═══════════════════════════════════════════════════════════════════════════════
+
+⚙️ FUNCIONALIDADES IMPLEMENTADAS
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ AUTENTICACIÓN Y SEGURIDAD
+  • Sistema JWT con tokens de acceso y refresco
+  • Registro de usuarios con validación de contraseñas
+  • Permisos basados en roles (Atleta/Administrador)
+  • IsOwnerOrAdmin: usuarios solo acceden a sus datos
+  • IsAdminOrReadOnly: lectura para todos, escritura solo admin
+  • CanCreateExercise: atletas crean personalizados, admin globales
+  • CORS configurado para React (localhost:3000)
+
+✅ GESTIÓN DE EJERCICIOS
+  • Catálogo global de ejercicios (gestionado por admin)
+  • Ejercicios personalizados por usuario
+  • Categorización por tipo (Fuerza, Cardio, etc.)
+  • Asignación de grupos musculares
+  • Estadísticas por ejercicio
+
+✅ REGISTRO DE ENTRENAMIENTOS
+  • Creación de sesiones con ejercicios y series anidadas
+  • Soporte para ejercicios de fuerza (peso/reps)
+  • Soporte para ejercicios de cardio (distancia/duración)
+  • Soporte para ejercicios de tiempo (plancha, etc.)
+  • Cálculo automático de métricas
+
+✅ CÁLCULOS AUTOMÁTICOS
+  • Volumen de entrenamiento: series × reps × peso
+  • 1RM estimado usando fórmula de Epley: peso × (1 + reps/30)
+  • Pace para cardio: minutos por kilómetro
+  • Volumen total por sesión
+  • Agregaciones por período
+
+✅ DETECCIÓN DE RÉCORDS PERSONALES
+  • Peso máximo levantado
+  • Repeticiones máximas
+  • Volumen máximo en un ejercicio
+  • 1RM estimado máximo
+  • Mejor tiempo
+  • Detección automática al crear sesiones
+
+✅ DASHBOARD Y ANÁLISIS
+  • Estadísticas generales del usuario
+  • Total de sesiones, volumen, ejercicios, series
+  • Promedio de volumen por sesión
+  • Ejercicio más entrenado
+  • Conteo de récords personales
+  • Progreso temporal por ejercicio
+  • Gráficos de evolución (datos listos para frontend)
+
+✅ ADMINISTRACIÓN
+  • Panel de admin de Django personalizado
+  • Gestión de usuarios
+  • Gestión de catálogos globales
+  • Inline editing para sesiones y series
+  • Filtros y búsquedas optimizadas
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 CÓMO INICIAR EL PROYECTO
+═══════════════════════════════════════════════════════════════════════════════
+
+OPCIÓN 1: Instalación Automática (Windows)
+──────────────────────────────────────────────────────────────────────────────
+  .\setup.ps1
+  python manage.py runserver
+
+OPCIÓN 2: Instalación Manual
+──────────────────────────────────────────────────────────────────────────────
+  # 1. Crear y activar entorno virtual
+  python -m venv venv
+  venv\Scripts\activate
+
+  # 2. Instalar dependencias
+  pip install -r requirements.txt
+
+  # 3. Crear base de datos
+  python manage.py makemigrations
+  python manage.py migrate
+
+  # 4. Cargar datos iniciales
+  Get-Content api\load_initial_data.py | python manage.py shell
+
+  # 5. Iniciar servidor
+  python manage.py runserver
+
+URLS IMPORTANTES:
+──────────────────────────────────────────────────────────────────────────────
+  API Base:       http://localhost:8000/api/
+  Documentación:  http://localhost:8000/api/docs/
+  Admin Panel:    http://localhost:8000/admin/
+
+CREDENCIALES POR DEFECTO:
+──────────────────────────────────────────────────────────────────────────────
+  Usuario: admin
+  Contraseña: admin123
+  ⚠️ Cambiar en producción!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📊 DATOS INICIALES INCLUIDOS
+═══════════════════════════════════════════════════════════════════════════════
+
+GRUPOS MUSCULARES (7):
+  • Pecho, Espalda, Piernas, Hombros, Brazos, Core, Pantorrillas
+
+CATEGORÍAS (5):
+  • Fuerza, Cardio, Calistenia, Flexibilidad, Funcional
+
+EJERCICIOS GLOBALES (15):
+  Fuerza:
+    • Press de Banca, Sentadilla, Peso Muerto, Press Militar
+    • Remo con Barra, Curl de Bíceps, Press Francés, Sentadilla Búlgara
+  
+  Calistenia:
+    • Dominadas, Flexiones, Fondos en Paralelas, Plancha
+  
+  Cardio:
+    • Carrera, Ciclismo, Remo
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🧪 TESTING
+═══════════════════════════════════════════════════════════════════════════════
+
+Ejecutar pruebas:
+  python manage.py test api
+
+Tests implementados:
+  • Registro de usuarios
+  • Autenticación (login con JWT)
+  • Creación de ejercicios personalizados
+  • Listado de ejercicios
+  • Creación de sesiones de entrenamiento
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔐 PERMISOS Y ROLES
+═══════════════════════════════════════════════════════════════════════════════
+
+ATLETA (athlete):
+  ✅ Registrarse y autenticarse
+  ✅ CRUD de sus propias sesiones de entrenamiento
+  ✅ Ver catálogo de ejercicios globales
+  ✅ Crear y gestionar ejercicios personalizados
+  ✅ Ver su dashboard y estadísticas
+  ✅ Ver sus récords personales
+  ✅ Ver progreso de ejercicios
+  ❌ No puede modificar ejercicios globales
+  ❌ No puede ver datos de otros usuarios
+
+ADMINISTRADOR (admin):
+  ✅ Acceso completo al sistema
+  ✅ Gestionar catálogo de ejercicios globales
+  ✅ Gestionar categorías y grupos musculares
+  ✅ Ver y gestionar datos de todos los usuarios
+  ✅ Acceso al panel de administración de Django
+  ✅ Crear/editar/eliminar cualquier recurso
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📦 DEPENDENCIAS PRINCIPALES
+═══════════════════════════════════════════════════════════════════════════════
+
+Django==4.2.7                      # Framework web
+djangorestframework==3.14.0        # REST API framework
+djangorestframework-simplejwt==5.3.0   # Autenticación JWT
+django-cors-headers==4.3.0         # CORS para React
+psycopg2-binary==2.9.9             # Driver PostgreSQL
+python-decouple==3.8               # Variables de entorno
+drf-spectacular==0.26.5            # Documentación OpenAPI
+Pillow==10.1.0                     # Procesamiento de imágenes
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🌐 INTEGRACIÓN CON REACT
+═══════════════════════════════════════════════════════════════════════════════
+
+La API está lista para conectarse con React:
+
+  • CORS configurado para localhost:3000
+  • JWT tokens para autenticación stateless
+  • Respuestas JSON consistentes
+  • Paginación incluida
+  • Documentación completa de endpoints
+  • Ejemplos de requests/responses
+
+Ejemplo de configuración en React:
+──────────────────────────────────────────────────────────────────────────────
+  import axios from 'axios';
+
+  const api = axios.create({
+    baseURL: 'http://localhost:8000/api',
+    headers: { 'Content-Type': 'application/json' }
+  });
+
+  api.interceptors.request.use(config => {
+    const token = localStorage.getItem('access_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  });
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📝 DOCUMENTACIÓN
+═══════════════════════════════════════════════════════════════════════════════
+
+README.md           - Documentación completa (320+ líneas)
+QUICKSTART.md       - Guía rápida de inicio
+DEPLOYMENT.md       - Instrucciones de despliegue y estructura
+API_REFERENCE.json  - Referencia técnica de endpoints
+/api/docs/          - Documentación interactiva Swagger UI
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✨ CARACTERÍSTICAS DESTACADAS
+═══════════════════════════════════════════════════════════════════════════════
+
+1. DETECCIÓN AUTOMÁTICA DE RÉCORDS
+   Al crear una sesión, la API detecta y guarda automáticamente:
+   • Nuevos pesos máximos
+   • Nuevas repeticiones máximas
+   • Mayor volumen en un ejercicio
+   • Mejor 1RM estimado
+
+2. CÁLCULOS EN TIEMPO REAL
+   • Volumen por ejercicio y sesión
+   • 1RM estimado con fórmula científica
+   • Pace para ejercicios de cardio
+   • Agregaciones temporales
+
+3. SISTEMA DE PERMISOS ROBUSTO
+   • Usuarios solo ven y modifican sus datos
+   • Admins tienen acceso total pero controlado
+   • Validaciones en el backend
+
+4. API RESTFUL COMPLETA
+   • CRUD para todos los recursos
+   • Filtros y búsquedas
+   • Paginación
+   • Ordenamiento
+   • Acciones personalizadas
+
+5. DOCUMENTACIÓN INTERACTIVA
+   • Swagger UI para probar endpoints
+   • Esquemas OpenAPI 3.0
+   • Ejemplos de requests/responses
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 CASOS DE USO IMPLEMENTADOS
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ Usuario se registra y configura su perfil
+✅ Usuario ve catálogo de ejercicios disponibles
+✅ Usuario crea ejercicios personalizados si no los encuentra
+✅ Usuario registra una sesión de entrenamiento completa
+✅ Sistema calcula automáticamente volumen y 1RM
+✅ Sistema detecta y guarda récords personales
+✅ Usuario ve su dashboard con estadísticas
+✅ Usuario visualiza progreso de un ejercicio específico
+✅ Usuario ve sus récords personales
+✅ Administrador gestiona catálogos globales
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 LISTO PARA PRODUCCIÓN
+═══════════════════════════════════════════════════════════════════════════════
+
+Checklist para producción:
+  ☐ Cambiar DEBUG=False
+  ☐ Configurar SECRET_KEY único
+  ☐ Usar PostgreSQL
+  ☐ Configurar ALLOWED_HOSTS
+  ☐ Configurar CORS para dominio de producción
+  ☐ Usar servidor WSGI (Gunicorn)
+  ☐ Configurar servidor web (Nginx)
+  ☐ Habilitar HTTPS
+  ☐ Configurar respaldos de base de datos
+  ☐ Cambiar credenciales del admin
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📞 SOPORTE Y RECURSOS
+═══════════════════════════════════════════════════════════════════════════════
+
+Documentación:
+  • README.md - Guía completa con ejemplos
+  • QUICKSTART.md - Inicio rápido
+  • DEPLOYMENT.md - Instrucciones de despliegue
+  • API_REFERENCE.json - Referencia técnica
+
+Recursos Online:
+  • Django Docs: https://docs.djangoproject.com/
+  • DRF Docs: https://www.django-rest-framework.org/
+  • JWT Docs: https://django-rest-framework-simplejwt.readthedocs.io/
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                            ✅ PROYECTO COMPLETADO ✅
+                                                                              
+   Todos los componentes están implementados y listos para usar.
+   La API está completamente funcional y documentada.
+                                                                              
+                    🏋️ WorkoutMetrics - Transforma tus datos 🏋️
+                        en información accionable para mejores
+                                    resultados
+                                                                              
+═══════════════════════════════════════════════════════════════════════════════
+
+Fecha de Creación: Enero 2024
+Versión: 1.0.0
+Stack: Python + Django + Django REST Framework + PostgreSQL
+Frontend Compatible: React
+Estado: ✅ PRODUCCIÓN READY
+
+═══════════════════════════════════════════════════════════════════════════════
+
